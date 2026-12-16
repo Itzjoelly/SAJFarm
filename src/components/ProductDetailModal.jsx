@@ -141,7 +141,7 @@ export default function ProductDetailModal() {
                 />
                 <div className="absolute top-3 left-3">
                   <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider text-white ${quickViewProduct.badgeColor || 'bg-red-600'}`}>
-                    {quickViewProduct.badge}
+                    {quickViewProduct.isAvailableNow ? quickViewProduct.badge : 'Coming soon'}
                   </span>
                 </div>
               </div>
@@ -187,12 +187,8 @@ export default function ProductDetailModal() {
                     <span>Coming Soon • Next Farm Cycle</span>
                   </div>
                   <p className="text-xs text-slate-300 leading-relaxed">
-                    This item is currently being reared and prepared for our upcoming batch. Pre-book or join our priority notification list to receive an instant SMS/WhatsApp alert once stock becomes ready for slaughter and dispatch across Lagos, Ogun, and Ibadan.
+                    Request a stock alert and we’ll contact you when this item becomes available. No payment or reservation is required.
                   </p>
-                  <div className="pt-2 flex items-center justify-between border-t border-slate-800 text-xs">
-                    <span className="text-slate-400">Target Release Price:</span>
-                    <span className="text-lg font-black text-white">₦{quickViewProduct.price.toLocaleString()}</span>
-                  </div>
                   <button
                     type="button"
                     onClick={() => {
@@ -202,7 +198,7 @@ export default function ProductDetailModal() {
                     className="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-black text-xs sm:text-sm shadow-xl shadow-blue-900/50 transition-all flex items-center justify-center gap-2 active:scale-98"
                   >
                     <Bell className="w-4 h-4" />
-                    <span>Join Priority Waitlist / Pre-Book</span>
+                    <span>Notify me</span>
                   </button>
                 </div>
               ) : (

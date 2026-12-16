@@ -48,10 +48,12 @@ export default function ProductCatalog() {
   });
 
   // Sort
-  if (sortBy === 'low-high') {
-    filtered = [...filtered].sort((a, b) => a.price - b.price);
-  } else if (sortBy === 'high-low') {
-    filtered = [...filtered].sort((a, b) => b.price - a.price);
+  if (sortBy === 'low-high' || sortBy === 'high-low') {
+    const direction = sortBy === 'low-high' ? 1 : -1;
+    filtered.sort((a, b) => {
+      if (a.isAvailableNow !== b.isAvailableNow) return a.isAvailableNow ? -1 : 1;
+      return a.isAvailableNow ? direction * (a.price - b.price) : 0;
+    });
   } else if (sortBy === 'rating') {
     filtered = [...filtered].sort((a, b) => b.rating - a.rating);
   }
@@ -168,11 +170,11 @@ export default function ProductCatalog() {
                             product.badgeColor || 'bg-red-600'
                           }`}
                         >
-                          {product.badge}
+                          {product.isAvailableNow ? product.badge : 'Coming soon'}
                         </span>
                       </div>
 
-                      {product.originalPrice && (
+                      {product.isAvailableNow && product.originalPrice && (
                         <div className="absolute top-3 right-3">
                           <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-950 text-blue-400 border border-blue-800 shadow-md">
                             Save ₦{(product.originalPrice - product.price).toLocaleString()}
@@ -209,19 +211,21 @@ export default function ProductCatalog() {
                       </p>
 
                       {/* Price Section */}
-                      <div className="pt-2 flex items-baseline gap-2">
-                        <span className="text-lg sm:text-xl font-black text-white">
-                          ₦{product.price.toLocaleString()}
-                        </span>
-                        {product.originalPrice && (
-                          <span className="text-xs font-semibold text-slate-500 line-through">
-                            ₦{product.originalPrice.toLocaleString()}
+                      {product.isAvailableNow && (
+                        <div className="pt-2 flex items-baseline gap-2">
+                          <span className="text-lg sm:text-xl font-black text-white">
+                            ₦{product.price.toLocaleString()}
                           </span>
-                        )}
-                        {isBroiler && (
-                          <span className="text-[10px] text-red-400 font-bold">(from 1.8kg)</span>
-                        )}
-                      </div>
+                          {product.originalPrice && (
+                            <span className="text-xs font-semibold text-slate-500 line-through">
+                              ₦{product.originalPrice.toLocaleString()}
+                            </span>
+                          )}
+                          {isBroiler && (
+                            <span className="text-[10px] text-red-400 font-bold">(from 1.8kg)</span>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -244,7 +248,7 @@ export default function ProductCatalog() {
                         className="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-blue-400 hover:text-blue-300 border border-slate-800 hover:border-blue-700/80 text-xs font-bold transition-all flex items-center justify-center gap-1.5"
                       >
                         <Bell className="w-3.5 h-3.5 text-blue-400" />
-                        <span>Coming Soon • Pre-Book</span>
+                        <span>Notify me</span>
                       </button>
                     )}
                   </div>

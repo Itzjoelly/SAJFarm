@@ -80,6 +80,13 @@ export default function BotSupport() {
       };
     }
 
+    if (/\b(rams?|cows?|goats?|pigs?|rabbits?|frozen|turkey|pork|eggs?|livestock|wings?|feeds?|cattle)\b/.test(q)) {
+      return {
+        text: 'These items are coming soon. Choose Notify me on the product to request a stock alert.',
+        action: { label: 'Browse products', type: 'category', value: 'all' }
+      };
+    }
+
     // 3. Price & Weight inquiry
     if (q.includes('price') || q.includes('cost') || q.includes('weight') || q.includes('how much') || q.includes('broiler')) {
       let tiersText = `Here is our official **SAJFarm Broiler Weight & Price List**:\n\n`;
@@ -111,15 +118,7 @@ export default function BotSupport() {
     // 6. Payment methods (Paystack, Flutterwave, POD)
     if (q.includes('pay') || q.includes('paystack') || q.includes('flutterwave') || q.includes('transfer') || q.includes('pod') || q.includes('card')) {
       return {
-        text: `💳 **We accept all major secure payment channels:**\n\n• **Paystack** (Debit Cards, Bank Transfer, USSD)\n• **Flutterwave** (Cards, Mobile Money, Barter)\n• **Direct Bank Transfer**\n• **Pay on Delivery (Cash / POS)**\n\nAll online transactions are 256-bit encrypted and PCI-DSS certified.`
-      };
-    }
-
-    // 7. Livestock, Ram, Cow, Goat, Pig, Frozen Meats & Eggs
-    if (q.includes('ram') || q.includes('cow') || q.includes('goat') || q.includes('pig') || q.includes('rabbit') || q.includes('frozen') || q.includes('turkey') || q.includes('pork') || q.includes('egg') || q.includes('livestock')) {
-      return {
-        text: `🌟 **Multi-Category Farm Catalog:**\n\nYou can order all of these directly from our store right now:\n\n• **Live Livestock:** Balami Rams (₦185,000+), Fulani Cows (₦480,000+), Boer Goats, and Rabbits (Live or abattoir slaughtered)\n• **Frozen Meats:** Prime Turkey Wings (2kg @ ₦11,500), Pork Chops & Ribs (1.5kg @ ₦8,500)\n• **Daily Farm Eggs:** Fresh Jumbo Eggs (Crate of 30 @ ₦4,200)\n\nAll items dispatched in our refrigerated vans across Lagos, Ogun & Ibadan!`,
-        action: { label: 'Shop Meats & Livestock', type: 'category', value: 'livestock' }
+        text: 'Online payments are simulated in this preview. Do not enter real payment details. Contact the farm to confirm payment options.'
       };
     }
 

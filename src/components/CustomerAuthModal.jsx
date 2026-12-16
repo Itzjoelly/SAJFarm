@@ -1,3 +1,4 @@
+import StoreInfo from './StoreInfo';
 import React, { useState } from 'react';
 import { useStore } from '../context/StoreContext';
 import { X, User, Lock, Mail, Phone, MapPin, ArrowRight, CheckCircle2, ShieldCheck, LogOut, Package } from 'lucide-react';
@@ -225,6 +226,9 @@ export default function CustomerAuthModal() {
             ) : authMode === 'login' ? (
               /* LOGIN FORM */
               <form onSubmit={handleLogin} className="space-y-4">
+                <div className="text-xs leading-5 text-blue-300">
+                  Preview only. Use test details and a dummy password. Registration details are stored in this browser. <StoreInfo topic="privacy" /> · <StoreInfo topic="terms" />
+                </div>
                 {error && (
                   <div className="p-2.5 rounded-xl bg-red-950/60 border border-red-800 text-red-300 text-xs text-center">
                     {error}
@@ -297,6 +301,9 @@ export default function CustomerAuthModal() {
             ) : (
               /* SIGNUP FORM */
               <form onSubmit={handleSignup} className="space-y-3">
+                <div className="text-xs leading-5 text-blue-300">
+                  Preview only. Use test details and a dummy password. Registration details are stored in this browser. <StoreInfo topic="privacy" /> · <StoreInfo topic="terms" />
+                </div>
                 {error && (
                   <div className="p-2.5 rounded-xl bg-red-950/60 border border-red-800 text-red-300 text-xs text-center">
                     {error}

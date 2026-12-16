@@ -1,3 +1,4 @@
+import StoreInfo from './StoreInfo';
 import React, { useState } from 'react';
 import { useStore } from '../context/StoreContext';
 import { X, Bell, CheckCircle2, Sparkles } from 'lucide-react';
@@ -8,16 +9,23 @@ export default function NotifyModal() {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [state, setState] = useState('Lagos State');
-  const [notes, setNotes] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+
+  React.useEffect(() => {
+    setFailed(false);
+    setSubmitted(false);
+  }, [notifyItem]);
 
   if (!notifyItem) return null;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!name.trim() || !phone.trim()) return;
 
-    dbSaveWaitlistEntry({
+    setSaving(true);
+    const saved = await dbSaveWaitlistEntry({
       productId: notifyItem.id,
       productName: notifyItem.name,
       name,
@@ -25,11 +33,9 @@ export default function NotifyModal() {
       state
     });
 
-    setSubmitted(true);
-    setTimeout(() => {
-      setSubmitted(false);
-      setNotifyItem(null);
-    }, 2500);
+    setSaving(false);
+    setFailed(!saved);
+    setSubmitted(saved);
   };
 
   return (
@@ -48,7 +54,7 @@ export default function NotifyModal() {
                 <Bell className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-black">Pre-Order & Waitlist</h3>
+                <h3 className="text-base font-black">Stock alert</h3>
                 <p className="text-xs text-slate-300">{notifyItem.category}</p>
               </div>
             </div>
@@ -65,9 +71,9 @@ export default function NotifyModal() {
               <div className="w-14 h-14 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
-              <h4 className="text-base font-black text-white">You're On The Priority List!</h4>
+              <h4 className="text-base font-black text-white">Stock alert requested</h4>
               <p className="text-xs text-slate-400 max-w-xs mx-auto">
-                We have logged your reservation for <strong>{notifyItem.name}</strong>. You will receive an SMS/WhatsApp dispatch alert once available.
+                We saved your request for <strong>{notifyItem.name}</strong>.
               </p>
             </div>
           ) : (
@@ -127,25 +133,17 @@ export default function NotifyModal() {
                 </select>
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
-                  Quantity / Event Date (Optional)
-                </label>
-                <input
-                  type="text"
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="e.g. 2 large Rams for Ileya festive booking"
-                  className="w-full text-xs px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-hidden focus:border-blue-500"
-                />
+              <div className="text-xs text-slate-300 leading-5">
+                By joining, you agree to receive an SMS or WhatsApp message about this item. Contact us to opt out. <StoreInfo topic="privacy" />
               </div>
+              {failed && <p role="alert" className="text-sm text-red-300">We couldn’t save your alert. Please try again or <a className="underline" href="tel:08037253276">call the farm</a>.</p>}
 
               <button
-                type="submit"
+                type="submit" disabled={saving}
                 className="w-full py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-black text-xs transition-colors flex items-center justify-center gap-1.5 shadow-lg shadow-red-900/40"
               >
                 <Sparkles className="w-4 h-4 text-blue-300" />
-                <span>Reserve / Get Notified</span>
+                <span>{saving ? 'Saving…' : 'Request stock alert'}</span>
               </button>
             </form>
           )}

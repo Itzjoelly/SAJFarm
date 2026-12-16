@@ -1,3 +1,4 @@
+import StoreInfo from './StoreInfo';
 import React, { useState, useEffect } from 'react';
 import { useStore } from '../context/StoreContext';
 import { DELIVERY_ZONES } from '../data/products';
@@ -360,7 +361,7 @@ export default function CheckoutModal() {
             {/* SECTION 4: PAYMENT SELECTION (PAYSTACK & FLUTTERWAVE) */}
             <div className="space-y-3 pt-2 border-t border-slate-800">
               <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                3. Choose Payment Method (Paystack & Flutterwave Supported)
+                3. Choose a payment method
               </h4>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -383,7 +384,7 @@ export default function CheckoutModal() {
                     />
                     <div>
                       <div className="text-xs font-black text-white flex items-center gap-1.5">
-                        <span className="text-teal-400 font-extrabold">Paystack</span>
+                        <span className="text-teal-400 font-extrabold">Paystack (demo)</span>
                         <span className="text-[10px] font-bold text-teal-300 bg-teal-900/60 px-1.5 py-0.2 rounded">Cards • USSD</span>
                       </div>
                       <div className="text-[10px] text-slate-400">Instant verification & receipt</div>
@@ -413,7 +414,7 @@ export default function CheckoutModal() {
                     />
                     <div>
                       <div className="text-xs font-black text-white flex items-center gap-1.5">
-                        <span className="text-amber-400 font-extrabold">Flutterwave</span>
+                        <span className="text-amber-400 font-extrabold">Flutterwave (demo)</span>
                         <span className="text-[10px] font-bold text-amber-300 bg-amber-900/60 px-1.5 py-0.2 rounded">Barter • Mobile Money</span>
                       </div>
                       <div className="text-[10px] text-slate-400">Global cards & transfers</div>
@@ -497,15 +498,19 @@ export default function CheckoutModal() {
                 </div>
               </div>
 
+              <div className="text-xs leading-6 text-slate-300">
+                Before ordering, review our <StoreInfo topic="terms" />, <StoreInfo topic="delivery" />, <StoreInfo topic="returns" /> and <StoreInfo topic="privacy" />.
+                <p className="text-blue-300">Preview only. Use test details. Online payments are simulated.</p>
+              </div>
               <button
                 type="submit"
                 className="w-full py-4 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-black text-sm shadow-xl shadow-red-900/50 transition-all flex items-center justify-center gap-2 active:scale-98"
               >
                 <span>
                   {paymentMethod === 'paystack'
-                    ? `Pay ₦${grandTotal.toLocaleString()} with Paystack`
+                    ? `Preview payment of ₦${grandTotal.toLocaleString()} with Paystack`
                     : paymentMethod === 'flutterwave'
-                    ? `Pay ₦${grandTotal.toLocaleString()} with Flutterwave`
+                    ? `Preview payment of ₦${grandTotal.toLocaleString()} with Flutterwave`
                     : 'Confirm Order & Track Delivery'}
                 </span>
                 <ArrowRight className="w-5 h-5" />

@@ -61,9 +61,9 @@ export default function PaymentGatewayModal() {
               </div>
               <div>
                 <h3 className="font-extrabold text-sm flex items-center gap-1.5">
-                  <span>Pay with {isPaystack ? 'Paystack' : 'Flutterwave'}</span>
+                  <span>Demo · {isPaystack ? 'Paystack' : 'Flutterwave'}</span>
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/20 text-white uppercase tracking-wider">
-                    Secured
+                    Demo
                   </span>
                 </h3>
                 <p className="text-[11px] text-slate-300">
@@ -97,11 +97,12 @@ export default function PaymentGatewayModal() {
                 </div>
                 <h4 className="text-base font-bold text-white">Payment Approved!</h4>
                 <p className="text-xs text-slate-400">
-                  Verified via {isPaystack ? 'Paystack' : 'Flutterwave'} gateway. Routing to live dispatch tracking...
+                  Simulation complete. No money was transferred.
                 </p>
               </div>
             ) : (
               <form onSubmit={handlePay} className="space-y-4">
+                <p className="text-sm text-amber-300">Demo only. Do not enter real card details or send money.</p>
                 {/* Channel tabs */}
                 <div className="grid grid-cols-3 gap-1 p-1 bg-slate-950 rounded-xl border border-slate-800 text-xs">
                   <button
@@ -189,7 +190,7 @@ export default function PaymentGatewayModal() {
 
                 {paymentTab === 'transfer' && (
                   <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-xs space-y-2">
-                    <div className="text-slate-400">Transfer exactly to this temporary virtual account:</div>
+                    <div className="text-slate-400">Demo account only. Do not transfer funds.</div>
                     <div className="font-bold text-white text-sm">Wema Bank / {isPaystack ? 'Paystack-SAJ' : 'Flutterwave-SAJ'}</div>
                     <div className="font-mono text-base font-black text-blue-400 tracking-wider">7829 1102 44</div>
                     <div className="text-[11px] text-slate-500">Account expires in 29:50 minutes</div>
@@ -217,12 +218,12 @@ export default function PaymentGatewayModal() {
                   {isProcessing ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Authorizing with Bank 3D-Secure...</span>
+                      <span>Simulating payment…</span>
                     </>
                   ) : (
                     <>
                       <Lock className="w-3.5 h-3.5" />
-                      <span>Pay ₦{amount?.toLocaleString()} Now</span>
+                      <span>Simulate ₦{amount?.toLocaleString()} payment</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </>
                   )}
@@ -230,7 +231,7 @@ export default function PaymentGatewayModal() {
 
                 <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-500">
                   <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
-                  <span>256-Bit Bank Grade Encryption • PCI-DSS Certified</span>
+                  <span>Simulation only • No funds will be transferred</span>
                 </div>
               </form>
             )}
