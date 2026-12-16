@@ -148,6 +148,8 @@ export default function Navbar() {
             {/* Customer Account Trigger */}
             <button
               onClick={handleAuthClick}
+              aria-label={currentUser ? 'My account' : 'Sign in'}
+              aria-haspopup="dialog"
               className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white border border-slate-800 text-xs font-bold transition-all"
             >
               {currentUser ? (
