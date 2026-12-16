@@ -28,8 +28,19 @@ export default function CheckoutModal() {
   const [paymentMethod, setPaymentMethod] = useState('paystack'); // default to paystack
   const [errors, setErrors] = useState({});
 
+  // Clear prefilled customer details when the account signs out.
+  const priorUser = React.useRef(null);
   // Auto-fill from logged-in customer profile if available
   useEffect(() => {
+    if (priorUser.current && priorUser.current !== currentUser?.id) {
+      setFullName('');
+      setPhone('');
+      setEmail('');
+      setDoorstepAddress('');
+      setMandatoryFallback('');
+      setVanNotes('');
+    }
+    priorUser.current = currentUser?.id;
     if (currentUser) {
       if (currentUser.name) setFullName(currentUser.name);
       if (currentUser.phone) setPhone(currentUser.phone);

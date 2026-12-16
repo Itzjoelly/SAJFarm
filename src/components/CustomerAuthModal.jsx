@@ -1,3 +1,4 @@
+import { supabase } from '../lib/supabase';
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Eye, EyeOff, Lock, LogOut, Mail, MapPin, Phone, User, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
@@ -29,32 +30,36 @@ function Field({ name, label, icon: Icon, type = 'text', error, hint, ...props }
   );
 }
 
-function AccountForm({ signup, busy, setBusy }) {
-  const { loginCustomer, signupCustomer } = useStore();
+function AccountForm({ mode, busy, setBusy }) {
+  const { setAuthMode, setIsAuthModalOpen, setRecovering } = useStore();
   const [errors, setErrors] = useState({});
+  const [notice, setNotice] = useState('');
+  const signup = mode === 'signup';
+  const forgot = mode === 'forgot';
+  const reset = mode === 'reset';
+  const newPassword = signup || reset;
 
   async function submit(event) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || !supabase) return;
     const form = event.currentTarget;
     const data = new FormData(form);
     const value = key => String(data.get(key) || '').trim();
-    const identity = value('identity');
+    const email = value('email').toLowerCase();
     const password = data.get('password');
+    const phone = value('phone').replace(/[ ()-]/g, '');
     const issues = {};
     if (signup) {
       if (!value('name')) issues.name = 'Enter your full name.';
-      if (!/^(?:0|\+?234)[789]\d{9}$/.test(value('phone').replace(/[ ()-]/g, ''))) {
-        issues.phone = 'Enter a Nigerian mobile number, such as 0803 123 4567.';
-      }
-      if (!form.elements.email.validity.valid) issues.email = 'Enter a valid email address or leave this blank.';
-      if (password.length < 8) issues.password = 'Choose at least 8 characters.';
-      if (password !== data.get('confirm')) issues.confirm = 'The passwords do not match.';
-      if (!data.has('terms')) issues.terms = 'Agree to the terms to create your account.';
-    } else {
-      if (!value('identity')) issues.identity = 'Enter your email or phone number.';
-      if (!password) issues.password = 'Enter your password.';
+      if (!/^(?:0|\+?234)[789]\d{9}$/.test(phone)) issues.phone = 'Enter a valid Nigerian mobile number.';
     }
+    if (!reset && (!email || !form.elements.email.validity.valid)) issues.email = 'Enter a valid email address.';
+    if (!forgot && !password) issues.password = 'Enter your password.';
+    if (newPassword) {
+      if (password.length < 12) issues.password = 'Choose at least 12 characters.';
+      if (password !== data.get('confirm')) issues.confirm = 'The passwords do not match.';
+    }
+    if (signup && !data.has('terms')) issues.terms = 'Agree to the terms to create your account.';
     setErrors(issues);
     const first = Object.keys(issues)[0];
     if (first) {
@@ -63,23 +68,53 @@ function AccountForm({ signup, busy, setBusy }) {
     }
 
     setBusy(true);
+    const redirectTo = window.location.origin + '/';
     try {
-      const phone = value('phone').replace(/[ ()-]/g, '');
-      const result = signup
-        ? await signupCustomer({
-            name: value('name'), phone, password,
-            email: value('email') || phone + '@sajfarm.com'
-          })
-        : await loginCustomer(identity.includes('@') ? identity : identity.replace(/[ ()-]/g, ''), password);
-      if (result?.error) {
-        setErrors({ form: signup ? result.error : 'Check your email or phone number and password, then try again.' });
+      const { auth } = supabase;
+      if (forgot) {
+        const { error } = await auth.resetPasswordForEmail(email, { redirectTo });
+        if (error) throw error;
+        setNotice('If this address has an account, check your email for a password reset link.');
+      } else if (reset) {
+        const { error } = await auth.updateUser({ password });
+        if (error) throw error;
+        setRecovering(false);
+        setAuthMode('login');
+      } else if (signup) {
+        const { data: result, error } = await auth.signUp({
+          email, password,
+          options: { emailRedirectTo: redirectTo, data: { full_name: value('name'), delivery_phone: phone } }
+        });
+        if (error) throw error;
+        if (result.session) setIsAuthModalOpen(false);
+        else setNotice('Check your email for a confirmation link before signing in. If you already have an account, sign in or reset your password.');
+      } else {
+        const { data: result, error } = await auth.signInWithPassword({ email, password });
+        if (error || !result.session) throw error || new Error();
+        setIsAuthModalOpen(false);
       }
-    } catch {
-      setErrors({ form: 'We couldn’t complete your request. Please try again.' });
+    } catch (error) {
+      const messages = {
+        email_address_not_authorized: 'Email delivery is unavailable for this address. Please contact the farm.',
+        invalid_credentials: 'Check your email and password and try again.',
+        email_not_confirmed: 'Open the confirmation link in your email before signing in.',
+        weak_password: 'Choose a longer, less common password.',
+        same_password: 'Choose a different password.',
+        validation_failed: 'Check your details and try again.'
+      };
+      setErrors({ form: error.status === 429 ? 'Too many attempts. Please wait before trying again.'
+        : messages[error.code] || 'We couldn’t complete your request. Check your connection and try again.' });
     } finally {
       setBusy(false);
     }
   }
+
+  if (!supabase) return (
+    <p role="status" className="rounded-xl bg-slate-950 p-4 text-sm text-slate-200">
+      Account access is temporarily unavailable. Please try again later or <a className="underline" href="tel:08037253276">call the farm</a>.
+    </p>
+  );
+  if (notice) return <p role="status" className="rounded-xl bg-blue-950 p-4 text-sm leading-6">{notice}</p>;
 
   return (
     <form noValidate onSubmit={submit} aria-busy={busy} className="space-y-4"
@@ -87,24 +122,21 @@ function AccountForm({ signup, busy, setBusy }) {
         const key = event.target.name;
         setErrors(previous => ({ ...previous, [key]: undefined, form: undefined }));
       }}>
-      {signup ? (
+      {signup && (
         <>
-          <Field name="name" label="Full name" autoComplete="name" icon={User} placeholder="Your full name" required error={errors.name} />
+          <Field name="name" label="Full name" autoComplete="name" icon={User} placeholder="Your full name" required maxLength={100} error={errors.name} />
           <Field name="phone" label="Phone number" type="tel" autoComplete="tel" icon={Phone} placeholder="0803 123 4567" required error={errors.phone} />
-          <Field name="email" label="Email (optional)" type="email" autoComplete="email" icon={Mail} placeholder="you@example.com" error={errors.email} />
         </>
-      ) : (
-        <Field name="identity" label="Email or phone number" autoComplete="username" autoCapitalize="none" spellCheck={false}
-          icon={User} placeholder="Email or mobile number" required error={errors.identity} />
       )}
-      <Field name="password" type="password" label="Password" icon={Lock} required
-        autoComplete={signup ? 'new-password' : 'current-password'} error={errors.password}
-        hint={signup ? 'Use at least 8 characters.' : null}
-        placeholder={signup ? 'Create a password' : 'Enter your password'} />
-      {signup ? (
-        <>
-          <Field name="confirm" type="password" label="Confirm password" icon={Lock} required
-            autoComplete="new-password" error={errors.confirm} placeholder="Repeat your password" />
+      {!reset && <Field name="email" label="Email address" type="email" autoComplete="username"
+        icon={Mail} placeholder="you@example.com" required error={errors.email} />}
+      {!forgot && <Field name="password" type="password" label={reset ? 'New password' : 'Password'} icon={Lock} required
+        autoComplete={newPassword ? 'new-password' : 'current-password'} error={errors.password}
+        hint={newPassword ? 'Use at least 12 characters.' : null}
+        placeholder={newPassword ? 'Create a password' : 'Enter your password'} />}
+      {newPassword && <Field name="confirm" type="password" label="Confirm password" icon={Lock} required
+        autoComplete="new-password" error={errors.confirm} placeholder="Repeat your password" />}
+      {signup && (
           <div className="text-sm leading-6 text-slate-300">
             <input id="account-terms" type="checkbox" name="terms" required className="mr-2 h-4 w-4 align-middle accent-blue-600"
               aria-invalid={!!errors.terms} aria-describedby={errors.terms ? 'terms-note' : undefined} />
@@ -112,16 +144,16 @@ function AccountForm({ signup, busy, setBusy }) {
             <div className="text-blue-300"><StoreInfo topic="terms" /> · <StoreInfo topic="privacy" /></div>
             {errors.terms && <p id="terms-note" className="text-xs text-red-300">{errors.terms}</p>}
           </div>
-        </>
-      ) : (
+      )}
+      {mode === 'login' && (
         <div className="flex justify-between text-sm text-blue-300">
           <StoreInfo topic="privacy" />
-          <a href="https://wa.me/2348037253276?text=I%20need%20help%20signing%20in" target="_blank" rel="noopener noreferrer" className="hover:underline">Get sign-in help</a>
+          <button type="button" disabled={busy} onClick={() => setAuthMode('forgot')}>Forgot password?</button>
         </div>
       )}
       {errors.form && <p role="alert" className="text-sm text-red-300">{errors.form}</p>}
       <button disabled={busy} type="submit" className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-red-600 hover:bg-red-700 font-bold disabled:opacity-60">
-        {busy ? 'Please wait…' : signup ? 'Create account' : 'Sign in'} <ArrowRight size={18} />
+        {busy ? 'Please wait…' : forgot ? 'Send reset link' : reset ? 'Update password' : signup ? 'Create account' : 'Sign in'} <ArrowRight size={18} />
       </button>
     </form>
   );
@@ -133,7 +165,7 @@ export default function CustomerAuthModal() {
 }
 
 function AccountDialog() {
-  const { currentUser, setIsAuthModalOpen, authMode, setAuthMode } = useStore();
+  const { currentUser, setIsAuthModalOpen, authMode, setAuthMode, recovering } = useStore();
   const [busy, setBusy] = useState(false);
   const ref = useRef(null);
   const signup = authMode === 'signup';
@@ -160,11 +192,11 @@ function AccountDialog() {
           <button type="button" onClick={close} aria-label="Close account" className="p-2 rounded-full bg-slate-800 text-slate-300 hover:bg-slate-700"><X size={20} /></button>
         </div>
         <h2 id="account-title" className="text-3xl font-bold tracking-tight mb-2">
-          {currentUser ? 'My account' : signup ? 'Create your account' : 'Welcome back'}
+          {recovering ? 'Set a new password' : authMode === 'forgot' && !currentUser ? 'Reset your password' : currentUser ? 'My account' : signup ? 'Create your account' : 'Welcome back'}
         </h2>
-        {currentUser ? <Profile /> : (
+        {recovering ? <AccountForm mode="reset" busy={busy} setBusy={setBusy} /> : currentUser ? <Profile /> : (
           <>
-            <p className="text-sm text-slate-300">{signup ? 'Add delivery details later at checkout.' : 'Sign in to view your orders and delivery details.'}</p>
+            <p className="text-sm text-slate-300">{authMode === 'forgot' ? 'Enter your account email for a reset link.' : signup ? 'Add delivery details later at checkout.' : 'Sign in to view your orders and delivery details.'}</p>
             <div className="grid grid-cols-2 rounded-xl bg-slate-950 p-1 my-5">
               {['login', 'signup'].map(mode => (
                 <button key={mode} type="button" aria-pressed={authMode === mode} disabled={busy}
@@ -174,10 +206,7 @@ function AccountDialog() {
                 </button>
               ))}
             </div>
-            <p className="mb-4 border-l-2 border-blue-500 pl-3 text-xs leading-5 text-slate-300">
-              Test accounts only. Passwords are stored in this browser. Use a dummy password.
-            </p>
-            <AccountForm key={authMode} signup={signup} busy={busy} setBusy={setBusy} />
+            <AccountForm key={authMode} mode={authMode} busy={busy} setBusy={setBusy} />
           </>
         )}
       </div>
@@ -187,7 +216,8 @@ function AccountDialog() {
 
 function Profile() {
   const { currentUser, orders, logoutCustomer, setTrackingId, setCurrentView, setIsAuthModalOpen } = useStore();
-  const userOrders = orders.filter(order => order.phone && order.phone.replace(/\s+/g, '') === currentUser.phone?.replace(/\s+/g, ''));
+  const [logoutError, setLogoutError] = useState(false);
+  const userOrders = orders.filter(order => order.customerId === currentUser.id);
   return (
     <div className="mt-6 space-y-6">
       <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between">
@@ -197,11 +227,14 @@ function Profile() {
           </div>
           <div>
             <div className="font-bold text-white text-base">{currentUser.name}</div>
-            <div className="text-xs text-slate-400 break-all">{currentUser.phone}{currentUser.email && currentUser.email !== currentUser.phone + '@sajfarm.com' && ' · ' + currentUser.email}</div>
+            <div className="text-xs text-slate-400 break-all">{currentUser.phone}{currentUser.email && ' · ' + currentUser.email}</div>
           </div>
         </div>
         <button
-          onClick={logoutCustomer}
+          onClick={async () => {
+            try { setLogoutError(Boolean(await logoutCustomer())); }
+            catch { setLogoutError(true); }
+          }}
           className="p-2 rounded-xl bg-slate-900 hover:bg-red-950/40 text-slate-400 hover:text-red-400 border border-slate-800 transition-colors"
           aria-label="Sign out" title="Sign out"
         >
@@ -209,6 +242,7 @@ function Profile() {
         </button>
       </div>
 
+      {logoutError && <p role="alert">Couldn’t sign out. Check your connection and try again.</p>}
       {/* Saved Address & Fallback */}
       <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2 text-xs">
         <div className="font-bold text-blue-400 flex items-center gap-1.5">
@@ -241,7 +275,7 @@ function Profile() {
 
         {userOrders.length === 0 ? (
           <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-center text-xs text-slate-500">
-            No past orders found with this phone number.
+            No orders linked to this account yet.
           </div>
         ) : (
           <div className="space-y-2 max-h-48 overflow-y-auto">

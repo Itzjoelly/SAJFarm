@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useStore } from '../context/StoreContext';
-import { dbFetchCustomers, dbFetchWaitlist } from '../lib/supabase';
+import { dbFetchWaitlist } from '../lib/supabase';
 import {
   ShieldCheck,
   Truck,
@@ -50,18 +50,13 @@ export default function AdminDashboard() {
 
   // Admin Navigation Tabs: 'orders' | 'customers' | 'waitlist'
   const [adminTab, setAdminTab] = useState('orders');
-  const [registeredCustomers, setRegisteredCustomers] = useState([]);
   const [waitlistEntries, setWaitlistEntries] = useState([]);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const loadData = async () => {
     setIsRefreshing(true);
     try {
-      const [customers, waitlist] = await Promise.all([
-        dbFetchCustomers(),
-        dbFetchWaitlist()
-      ]);
-      setRegisteredCustomers(customers || []);
+      const waitlist = await dbFetchWaitlist();
       setWaitlistEntries(waitlist || []);
     } catch (err) {
       console.warn('Error fetching admin data:', err);
@@ -285,7 +280,7 @@ export default function AdminDashboard() {
               <span>Registered Accounts</span>
               <Users className="w-4 h-4 text-blue-400" />
             </div>
-            <div className="text-xl sm:text-2xl font-black text-white">{registeredCustomers.length} Users</div>
+            <div className="text-xl sm:text-2xl font-black text-white">Supabase Auth</div>
             <div className="text-[10px] text-blue-400 font-semibold flex items-center gap-1">
               <span>Live customer roster &rarr;</span>
             </div>
@@ -319,7 +314,7 @@ export default function AdminDashboard() {
               }`}
             >
               <Users className="w-4 h-4" />
-              <span>Registered Customers ({registeredCustomers.length})</span>
+              <span>Customer accounts</span>
             </button>
 
             <button
@@ -495,154 +490,10 @@ export default function AdminDashboard() {
         {/* TAB 2: REGISTERED CUSTOMERS ROSTER (LIVE SUPABASE) */}
         {/* ========================================================= */}
         {adminTab === 'customers' && (
-          <div className="space-y-4">
-            <div className="bg-slate-900 p-4 rounded-2xl border border-slate-800 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h3 className="text-sm font-black text-white flex items-center gap-2">
-                  <Users className="w-4 h-4 text-blue-400" />
-                  <span>Customer Accounts Registered in Database ({registeredCustomers.length})</span>
-                </h3>
-                <p className="text-[11px] text-slate-400">
-                  Every person who registers on the SAJFarm website is recorded live in your Supabase <code className="text-blue-400 font-mono">customers</code> table.
-                </p>
-              </div>
-
-              <div className="w-full sm:w-auto">
-                <input
-                  type="text"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Search customer name, phone..."
-                  className="text-xs px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white w-full sm:w-64 focus:outline-hidden focus:border-blue-500"
-                />
-              </div>
-            </div>
-
-            {registeredCustomers.length === 0 ? (
-              <div className="bg-slate-900 rounded-3xl p-10 text-center border border-slate-800 space-y-3">
-                <div className="w-12 h-12 rounded-2xl bg-blue-950/60 text-blue-400 border border-blue-800 flex items-center justify-center mx-auto">
-                  <Users className="w-6 h-6" />
-                </div>
-                <h4 className="text-base font-bold text-white">No Registered Customers Yet</h4>
-                <p className="text-xs text-slate-400 max-w-md mx-auto">
-                  As soon as a visitor clicks <strong>Sign In &rarr; Register Here</strong> and submits their name, phone, and password, they will instantly appear here with their contact details.
-                </p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {registeredCustomers
-                  .filter((c) => {
-                    const q = searchTerm.toLowerCase();
-                    return (
-                      !searchTerm ||
-                      c.name?.toLowerCase().includes(q) ||
-                      c.phone?.includes(q) ||
-                      c.email?.toLowerCase().includes(q) ||
-                      c.state?.toLowerCase().includes(q)
-                    );
-                  })
-                  .map((customer, idx) => {
-                    const cleanPhone = customer.phone?.replace(/[^0-9]/g, '') || '';
-                    const whatsappPhone = cleanPhone.startsWith('0') ? '234' + cleanPhone.slice(1) : cleanPhone;
-                    const custOrders = orders.filter(
-                      (o) =>
-                        o.phone.replace(/\s+/g, '') === customer.phone?.replace(/\s+/g, '') ||
-                        o.customerName.toLowerCase().includes(customer.name?.toLowerCase())
-                    );
-
-                    return (
-                      <div
-                        key={customer.id || idx}
-                        className="bg-slate-900 rounded-3xl border border-slate-800 p-5 space-y-4 hover:border-blue-700 transition-all shadow-xl"
-                      >
-                        {/* Header */}
-                        <div className="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
-                          <div className="flex items-center gap-3">
-                            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-red-600 to-blue-600 flex items-center justify-center text-lg font-black text-white shrink-0">
-                              {customer.name?.charAt(0) || 'U'}
-                            </div>
-                            <div>
-                              <div className="font-bold text-white text-sm">{customer.name}</div>
-                              <div className="text-[11px] text-slate-400">{customer.email || 'No email provided'}</div>
-                            </div>
-                          </div>
-
-                          <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-blue-950 text-blue-400 border border-blue-800 shrink-0">
-                            {customer.state || 'Lagos State'}
-                          </span>
-                        </div>
-
-                        {/* Contact details & Action links */}
-                        <div className="space-y-2 text-xs">
-                          <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-950 border border-slate-800">
-                            <div className="font-mono text-blue-400 font-bold text-xs flex items-center gap-1.5">
-                              <PhoneCall className="w-3.5 h-3.5 text-slate-400" />
-                              <span>{customer.phone}</span>
-                            </div>
-
-                            <div className="flex items-center gap-2">
-                              {cleanPhone && (
-                                <>
-                                  <a
-                                    href={`https://wa.me/${whatsappPhone}?text=Hello%20${encodeURIComponent(customer.name)},%20this%20is%20SAJFarm%20support`}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="px-2.5 py-1 rounded-lg bg-emerald-950 hover:bg-emerald-900 text-emerald-400 border border-emerald-800 text-[11px] font-bold flex items-center gap-1"
-                                  >
-                                    <MessageSquare className="w-3 h-3" />
-                                    <span>WhatsApp</span>
-                                  </a>
-                                  <a
-                                    href={`tel:${customer.phone}`}
-                                    className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-[11px] font-bold"
-                                  >
-                                    Call
-                                  </a>
-                                </>
-                              )}
-                            </div>
-                          </div>
-
-                          {/* Address info */}
-                          <div className="text-slate-300 text-[11px] space-y-1">
-                            <div>
-                              <strong>Default Address:</strong>{' '}
-                              <span className="text-slate-400">
-                                {customer.address ? `${customer.address} (${customer.area || ''})` : 'Not provided yet (adds at checkout)'}
-                              </span>
-                            </div>
-                            {customer.mandatory_fallback && (
-                              <div className="text-amber-300">
-                                📍 <strong>Fallback Landmark:</strong> {customer.mandatory_fallback}
-                              </div>
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Footer with registration date and orders */}
-                        <div className="pt-2 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-500">
-                          <div className="flex items-center gap-1">
-                            <Calendar className="w-3 h-3 text-slate-400" />
-                            <span>
-                              {customer.created_at
-                                ? new Date(customer.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
-                                : 'Registered'}
-                            </span>
-                          </div>
-
-                          <div className="font-bold text-slate-300">
-                            {custOrders.length > 0 ? (
-                              <span className="text-emerald-400">{custOrders.length} Order(s) Placed</span>
-                            ) : (
-                              <span>0 Orders Placed</span>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-              </div>
-            )}
+          <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
+            <h2 className="text-lg font-bold">Customer accounts</h2>
+            <p className="my-3 text-sm text-slate-300">Authorised project members can view customer records under Authentication → Users in Supabase.</p>
+            <a href="https://supabase.com/dashboard" className="text-blue-300 underline" target="_blank" rel="noopener noreferrer">Open Supabase</a>
           </div>
         )}
 

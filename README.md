@@ -87,3 +87,9 @@ http://localhost:3000
 npm run build
 ```
 The compiled, optimized production files are generated in the `dist/` directory, ready to deploy to Vercel, Netlify, or any static hosting service.
+
+## Customer accounts
+
+The storefront uses Supabase Auth. View customers under Authentication → Users in the SAJFarm project. Each account has an email, a full_name and a delivery_phone in user metadata. Never use customer-editable metadata for authorisation. No public password table is required.
+
+For an independent deployment set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY together. Keep service-role keys out of all VITE variables. Configure Site URL and redirect URLs in Supabase, enable email sign-up and set up custom SMTP for external customers. Leave VITE_ENABLE_STORE_TABLES unset until separate order and waitlist policies are ready. No previously stored password is imported. Customers with local-only accounts must register again.

@@ -1,20 +1,18 @@
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+// Supabase publishable keys are public client identifiers. Never bundle a server key.
+const projectUrl = 'https://ulkxicpjbfivntlarwqu.supabase.co';
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || projectUrl;
+const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY ||
+  (supabaseUrl === projectUrl ? 'sb_publishable_yYxMH0It-rS4yxZlUgVI3w_SkAeMb5G' : '');
 
-export const isSupabaseConfigured = () => {
-  return (
-    Boolean(supabaseUrl) &&
-    Boolean(supabaseAnonKey) &&
-    !supabaseUrl.includes('your-project-id') &&
-    supabaseUrl.startsWith('https://')
-  );
-};
+const configured = /^https:\/\/[a-z0-9]{20}\.supabase\.co\/?$/.test(supabaseUrl)
+  && /^(sb_publishable_|eyJ)/.test(publishableKey);
 
-export const supabase = isSupabaseConfigured()
-  ? createClient(supabaseUrl, supabaseAnonKey)
-  : null;
+export const supabase = configured ? createClient(supabaseUrl, publishableKey) : null;
+
+// Customer accounts use Supabase Auth. Do not activate legacy tables just by enabling Auth.
+export const isSupabaseConfigured = () => Boolean(supabase) && import.meta.env.VITE_ENABLE_STORE_TABLES === 'true';
 
 // ==========================================
 // SUPABASE DATABASE OPERATIONS FOR SAJFARM
@@ -110,69 +108,6 @@ export async function dbUpdateOrderStatus(orderId, newStatus, newTimeline) {
 }
 
 /**
- * Customer Registration in Supabase
- */
-export async function dbRegisterCustomer(customerData) {
-  if (!isSupabaseConfigured() || !supabase) return null;
-  try {
-    const payload = {
-      name: customerData.name,
-      email: customerData.email,
-      phone: customerData.phone,
-      password: customerData.password, // In real backend or Supabase Auth
-      state: customerData.state || 'Lagos State',
-      area: customerData.area || 'Ikeja',
-      address: customerData.address || '',
-      mandatory_fallback: customerData.mandatoryFallback || ''
-    };
-
-    // Upsert customer by phone
-    const { data, error } = await supabase
-      .from('customers')
-      .upsert([payload], { onConflict: 'phone' })
-      .select()
-      .single();
-
-    if (error) {
-      console.warn('Supabase customer registration warning:', error.message);
-      return null;
-    }
-    return data;
-  } catch (err) {
-    console.warn('Failed to register customer in Supabase:', err);
-    return null;
-  }
-}
-
-/**
- * Fetch all registered customers from Supabase
- */
-export async function dbFetchCustomers() {
-  if (!isSupabaseConfigured() || !supabase) {
-    try {
-      return JSON.parse(localStorage.getItem('sajfarm_registered_users') || '[]');
-    } catch {
-      return [];
-    }
-  }
-  try {
-    const { data, error } = await supabase
-      .from('customers')
-      .select('*')
-      .order('created_at', { ascending: false });
-
-    if (error) {
-      console.warn('Supabase fetch customers warning:', error.message);
-      return JSON.parse(localStorage.getItem('sajfarm_registered_users') || '[]');
-    }
-    return data || [];
-  } catch (err) {
-    console.warn('Failed to query Supabase customers:', err);
-    return JSON.parse(localStorage.getItem('sajfarm_registered_users') || '[]');
-  }
-}
-
-/**
  * Fetch all pre-order waitlist records from Supabase
  */
 export async function dbFetchWaitlist() {
@@ -186,42 +121,6 @@ export async function dbFetchWaitlist() {
     return data || [];
   } catch {
     return [];
-  }
-}
-
-/**
- * Customer Login in Supabase
- */
-export async function dbLoginCustomer(emailOrPhone, password) {
-  if (!isSupabaseConfigured() || !supabase) return null;
-  try {
-    const clean = emailOrPhone.trim();
-    const { data, error } = await supabase
-      .from('customers')
-      .select('*')
-      .or(`email.eq.${clean},phone.eq.${clean}`)
-      .single();
-
-    if (error || !data) {
-      return { error: 'Account not found with this email or phone number.' };
-    }
-
-    if (data.password && data.password !== password) {
-      return { error: 'Incorrect password. Please verify and try again.' };
-    }
-
-    return {
-      name: data.name,
-      email: data.email,
-      phone: data.phone,
-      state: data.state,
-      area: data.area,
-      address: data.address,
-      mandatoryFallback: data.mandatory_fallback
-    };
-  } catch (err) {
-    console.warn('Failed to login customer via Supabase:', err);
-    return null;
   }
 }
 

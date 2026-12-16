@@ -31,8 +31,8 @@ const topics = {
   privacy: ['Privacy policy', [
     ['Information we use', 'SAJFarm uses your name, phone number, email, delivery address, landmark, order details and payment status to manage your account and fulfil orders. Without the necessary contact and delivery details we cannot arrange delivery.'],
     ['Stock alerts', 'If you request an alert, we use your name, phone number, region and product choice with your consent to contact you about availability. Contact us to withdraw consent at any time.'],
-    ['Storage and sharing', 'This preview saves account details, including registration passwords, and orders in your browser. Use test data only. When connected, Supabase processes account, order and waitlist records. Delivery staff need contact and address details. WhatsApp processes messages you choose to send through it.'],
-    ['Retention', 'Local records can remain until you clear site data. Clearing your browser does not erase remote records. Contact us about retention or deletion of account and order records, including records needed for disputes or legal obligations.'],
+    ['Storage and sharing', 'Supabase Auth stores your account, email address, name and delivery phone number. Your browser keeps session information so you can stay signed in. Delivery staff need contact and address details. WhatsApp processes messages you choose to send through it.'],
+    ['Retention', 'Account records are held in Supabase. Local records can remain until you clear site data. Clearing your browser does not erase remote records. Contact us about retention or deletion of account and order records, including records needed for disputes or legal obligations.'],
     ['Your choices', 'Call or WhatsApp SAJFarm to request access, correction, deletion, restriction or a copy of your information, or to object to processing. You can also complain to the Nigeria Data Protection Commission.']
   ], ['Nigeria Data Protection Commission', 'https://ndpc.gov.ng/']],
   storage: ['Cookies & site data', [
