@@ -35,6 +35,8 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchInput, setSearchInput] = useState(searchQuery);
 
+  React.useEffect(() => setSearchInput(searchQuery), [searchQuery]);
+
   const handleNav = (viewId, categoryId = null) => {
     setCurrentView(viewId);
     if (categoryId) {
@@ -60,26 +62,10 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-slate-950/95 backdrop-blur-md border-b border-slate-800 text-white shadow-2xl">
-      {/* 1. TOP ANNOUNCEMENT TICKER */}
-      <div className="bg-gradient-to-r from-red-950 via-slate-950 to-blue-950 border-b border-slate-800/80 text-[11px] py-1.5 px-4 text-slate-300">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
-            <span className="font-bold text-red-400">SAJFarm Direct:</span>
-            <span>Broilers, Frozen Meats, Live Rams & Cows dispatched to <strong className="text-white">Lagos</strong>, <strong className="text-white">Ogun</strong> & <strong className="text-white">Ibadan</strong></span>
-          </div>
-          <div className="hidden md:flex items-center gap-4 text-slate-400 text-[11px]">
-            <span className="flex items-center gap-1 text-blue-400">
-              <MapPin className="w-3 h-3 text-red-500" /> Doorstep + Mandatory Van Fallback
-            </span>
-            <span className="text-slate-200 font-mono font-semibold">
-              Hotline: 0803 725 3276
-            </span>
-          </div>
-        </div>
+    <header className="sticky top-0 z-40 bg-slate-950/95 backdrop-blur-md border-b border-slate-800 text-white shadow-sm">
+      <div className="bg-blue-950 text-center text-xs py-2 text-blue-100">
+        Delivery enquiries · <a className="font-bold" href="tel:08037253276">0803 725 3276</a>
       </div>
-
       {/* 2. MAIN MEGA HEADER */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-4">
         <div className="flex items-center justify-between gap-4">
@@ -223,73 +209,6 @@ export default function Navbar() {
               <Search className="w-3.5 h-3.5" />
             </button>
           </form>
-        </div>
-      </div>
-
-      {/* 3. SECONDARY DEPARTMENT NAVIGATION BAR */}
-      <div className="bg-slate-900/90 border-t border-slate-800/80 px-4 sm:px-6 lg:px-8 hidden md:block">
-        <div className="max-w-7xl mx-auto flex items-center justify-between text-xs py-2">
-          <div className="flex items-center gap-1">
-            <button
-              onClick={() => handleNav('shop', 'all')}
-              className={`px-3 py-1.5 rounded-lg font-bold transition-colors ${
-                selectedCategory === 'all' && currentView === 'shop'
-                  ? 'bg-red-600 text-white'
-                  : 'text-slate-300 hover:text-white hover:bg-slate-800'
-              }`}
-            >
-              All Departments
-            </button>
-
-            <button
-              onClick={() => handleNav('shop', 'poultry')}
-              className={`px-3 py-1.5 rounded-lg font-bold transition-colors ${
-                selectedCategory === 'poultry' && currentView === 'shop'
-                  ? 'bg-red-600 text-white'
-                  : 'text-slate-300 hover:text-white hover:bg-slate-800'
-              }`}
-            >
-              Fresh Broilers & Poultry
-            </button>
-
-            <button
-              onClick={() => handleNav('shop', 'frozen')}
-              className={`px-3 py-1.5 rounded-lg font-bold transition-colors ${
-                selectedCategory === 'frozen' && currentView === 'shop'
-                  ? 'bg-blue-600 text-white'
-                  : 'text-slate-300 hover:text-white hover:bg-slate-800'
-              }`}
-            >
-              Frozen Meats & Turkey
-            </button>
-
-            <button
-              onClick={() => handleNav('shop', 'livestock')}
-              className={`px-3 py-1.5 rounded-lg font-bold transition-colors ${
-                selectedCategory === 'livestock' && currentView === 'shop'
-                  ? 'bg-red-600 text-white'
-                  : 'text-slate-300 hover:text-white hover:bg-slate-800'
-              }`}
-            >
-              Live Rams, Cows & Goats
-            </button>
-
-            <button
-              onClick={() => handleNav('shop', 'eggs')}
-              className={`px-3 py-1.5 rounded-lg font-bold transition-colors ${
-                selectedCategory === 'eggs' && currentView === 'shop'
-                  ? 'bg-blue-600 text-white'
-                  : 'text-slate-300 hover:text-white hover:bg-slate-800'
-              }`}
-            >
-              Farm Eggs & Feeds
-            </button>
-          </div>
-
-          <div className="hidden lg:flex items-center gap-2 text-[11px] text-slate-400">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-            <span>Temperature-Controlled Van Delivery</span>
-          </div>
         </div>
       </div>
 

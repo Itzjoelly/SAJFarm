@@ -208,14 +208,14 @@ export default function BotSupport() {
         {!isOpen && (
           <button
             onClick={() => setIsOpen(true)}
-            className="group relative flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-gradient-to-r from-red-600 to-blue-600 hover:from-red-500 hover:to-blue-500 text-white font-extrabold text-xs shadow-2xl shadow-red-950/60 border border-white/20 transition-all hover:scale-105 active:scale-95"
+            className="group relative flex items-center gap-2.5 px-3 sm:px-4 py-3 rounded-2xl bg-gradient-to-r from-red-600 to-blue-600 hover:from-red-500 hover:to-blue-500 text-white font-extrabold text-xs shadow-2xl shadow-red-950/60 border border-white/20 transition-all hover:scale-105 active:scale-95"
             aria-label="Open SAJBot Support"
           >
             <div className="relative">
-              <Bot className="w-5 h-5 text-white animate-bounce" />
+              <Bot className="w-5 h-5 text-white" />
               <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-emerald-400 rounded-full ring-2 ring-slate-950"></span>
             </div>
-            <div className="text-left">
+            <div className="hidden sm:block text-left">
               <div className="text-[11px] font-black leading-tight flex items-center gap-1">
                 <span>SAJBot Support</span>
                 <span className="text-[9px] bg-white/20 px-1 py-0.2 rounded font-bold">AI</span>

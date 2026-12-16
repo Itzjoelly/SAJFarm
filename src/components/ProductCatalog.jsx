@@ -14,6 +14,14 @@ import {
   Bell
 } from 'lucide-react';
 
+const categoryLabels = {
+  all: 'All products',
+  poultry: 'Poultry',
+  frozen: 'Frozen meats',
+  livestock: 'Livestock',
+  eggs: 'Eggs & feed'
+};
+
 export default function ProductCatalog() {
   const {
     selectedCategory,
@@ -53,34 +61,34 @@ export default function ProductCatalog() {
   };
 
   return (
-    <section id="products-catalog" className="py-12 sm:py-16 bg-slate-900 border-b border-slate-800 text-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        {/* Category Filter Pills (E-commerce Style) */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-thin">
+    <section id="products-catalog" className="scroll-mt-48 py-9 bg-slate-900/60 border-b border-slate-800 text-white">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+        <h2 className="text-3xl font-bold tracking-tight">Shop the farm</h2>
+        <div className="flex items-center gap-2 flex-wrap">
           {CATEGORIES.map((cat) => {
             const isSelected = selectedCategory === cat.id;
             return (
               <button
                 key={cat.id}
+                aria-pressed={isSelected}
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 shrink-0 border ${
+                className={`px-4 py-2.5 rounded-full text-sm font-bold transition-all flex items-center gap-2 shrink-0 border ${
                   isSelected
-                    ? 'bg-red-600 text-white border-red-500 shadow-lg shadow-red-900/40'
+                    ? 'bg-red-600 text-white border-red-500 '
                     : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-700 hover:text-white'
                 }`}
               >
-                <span>{cat.icon}</span>
-                <span>{cat.name}</span>
+                <span>{categoryLabels[cat.id] || cat.name}</span>
               </button>
             );
           })}
         </div>
 
         {/* Filter Toolbar: Active Count + Sort dropdown */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-950 p-4 rounded-2xl border border-slate-800">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3 text-xs">
             <span className="font-bold text-white">
-              Showing <span className="text-red-400 font-black">{filtered.length}</span> Products
+              {filtered.length} {filtered.length === 1 ? 'product' : 'products'}
             </span>
             {searchQuery && (
               <span className="text-slate-400">
@@ -138,7 +146,7 @@ export default function ProductCatalog() {
               return (
                 <div
                   key={product.id}
-                  className="group bg-slate-950 rounded-3xl border border-slate-800 hover:border-blue-600/60 shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden relative"
+                  className="group bg-slate-950 rounded-2xl border border-slate-800 hover:border-blue-500 transition-all duration-300 flex flex-col justify-between overflow-hidden relative"
                 >
                   {/* Card Media Header */}
                   <div>
